@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Incident Report - API Services | 26 Dec 2025</title>
+
+<style>
+
+body{
+font-family:Segoe UI,Arial,sans-serif;
+background:#f4f6f9;
+margin:0;
+padding:0;
+color:#333;
+}
+
+.header{
+background:#003366;
+color:white;
+padding:25px;
+}
+
+.header h1{
+margin:0;
+font-size:32px;
+}
+
+.container{
+max-width:1200px;
+margin:auto;
+padding:20px;
+}
+
+.card{
+background:white;
+padding:25px;
+margin-bottom:20px;
+border-radius:10px;
+box-shadow:0 2px 8px rgba(0,0,0,0.1);
+}
+
+h2{
+color:#003366;
+border-bottom:2px solid #ddd;
+padding-bottom:8px;
+}
+
+.badge{
+display:inline-block;
+background:#d9534f;
+color:white;
+padding:8px 15px;
+border-radius:20px;
+font-weight:bold;
+}
+
+.timeline{
+border-left:4px solid #003366;
+padding-left:20px;
+}
+
+.timeline-item{
+margin-bottom:20px;
+}
+
+ul{
+line-height:1.8;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+}
+
+table th{
+background:#003366;
+color:white;
+padding:12px;
+}
+
+table td{
+padding:12px;
+border-bottom:1px solid #ddd;
+}
+
+.footer{
+text-align:center;
+padding:20px;
+color:#777;
+font-size:14px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="header">
+<h1>Incident Report - API Services</h1>
+<h3>Zain South Sudan</h3>
+</div>
+
+
+<div class="container">
+
+<div class="card">
+
+<h2>Incident Summary</h2>
+
+<table>
+<tr>
+<th>Date</th>
+<td>26 Dec 2025</td>
+</tr>
+
+<tr>
+<th>Duration</th>
+<td>15:22:50 - 18:01:20</td>
+</tr>
+
+<tr>
+<th>Severity</th>
+<td><span class="badge">HIGH</span></td>
+</tr>
+
+<tr>
+<th>Service</th>
+<td>API Services</td>
+</tr>
+
+</table>
+
+</div>
+
+
+<div class="card">
+
+<h2>Problem Statement</h2>
+
+<p>
+API services became unavailable during the incident period which affected the following transactions:
+</p>
+
+<ul>
+<li>Recharge transactions</li>
+<li>Add VAS operations</li>
+<li>Change Balance requests</li>
+</ul>
+
+</div>
+
+
+<div class="card">
+
+<h2>Impact</h2>
+
+<table>
+
+<tr>
+<th>Service</th>
+<th>Status</th>
+</tr>
+
+<tr>
+<td>Recharge</td>
+<td>Impacted</td>
+</tr>
+
+<tr>
+<td>Add VAS</td>
+<td>Impacted</td>
+</tr>
+
+<tr>
+<td>Change Balance</td>
+<td>Impacted</td>
+</tr>
+
+</table>
+
+</div>
+
+
+
+<div class="card">
+
+<h2>Root Cause Analysis</h2>
+
+<h3>Camunda Platform – Zeebe Availability Issue</h3>
+
+<p>
+Zeebe broker pods continuously failed Kubernetes readiness probes and returned HTTP 503 (Unhealthy).
+As a result, Kubernetes marked the pods as NotReady and stopped routing traffic to the service endpoint.
+</p>
+
+<h3>Readiness Probe Failure Mechanism</h3>
+
+<ul>
+
+<li>Internal readiness endpoint never reached READY state.</li>
+
+<li>Readiness probes continuously returned HTTP 503.</li>
+
+<li>Kubernetes isolated the broker from traffic routing.</li>
+
+<li>The container process remained running, but the service became unavailable.</li>
+
+<li>Camunda Zeebe acts as the workflow orchestration layer between DOCS and DAP, therefore its failure impacted transaction processing.</li>
+
+</ul>
+
+</div>
+
+
+
+<div class="card">
+
+<h2>Recovery Actions Taken</h2>
+
+<ul>
+
+<li>Detected repeated HTTP 503 readiness probe failures.</li>
+
+<li>Deleted affected Zeebe persistent volumes to remove corrupted state data.</li>
+
+<li>Redeployed Zeebe services.</li>
+
+<li>Reinitialized Raft partitions.</li>
+
+<li>Verified healthy cluster status.</li>
+
+<li>Confirmed restoration of API services.</li>
+
+</ul>
+
+</div>
+
+
+
+<div class="card">
+
+<h2>Timeline</h2>
+
+<div class="timeline">
+
+<div class="timeline-item">
+<b>15:22:50</b><br>
+API Services outage started.
+</div>
+
+<div class="timeline-item">
+<b>Investigation</b><br>
+Readiness probe failures observed on Zeebe brokers.
+</div>
+
+<div class="timeline-item">
+<b>Recovery</b><br>
+Persistent volumes removed and services restarted.
+</div>
+
+<div class="timeline-item">
+<b>18:01:20</b><br>
+Services restored successfully.
+</div>
+
+</div>
+
+</div>
+
+
+
+
+<div class="card">
+
+<h2>Preventive Measures</h2>
+
+<h3>1. Hardening Readiness and Liveness Probes</h3>
+
+<ul>
+<li>Optimize timeout values.</li>
+<li>Tune failure thresholds.</li>
+<li>Increase initial delays.</li>
+</ul>
+
+
+<h3>2. High Availability Validation</h3>
+
+<ul>
+<li>Periodic failover testing.</li>
+<li>Controlled pod restart validation.</li>
+<li>Traffic redirection verification.</li>
+</ul>
+
+
+<h3>3. Raft Partition Monitoring</h3>
+
+<ul>
+<li>Continuous monitoring of partition health.</li>
+<li>Replication lag detection.</li>
+<li>Early warning mechanisms.</li>
+</ul>
+
+
+<h3>4. Data Retention Optimization</h3>
+
+<ul>
+<li>Prevent excessive accumulation of obsolete data.</li>
+<li>Reduce startup and recovery risks.</li>
+<li>Minimize state corruption probability.</li>
+</ul>
+
+</div>
+
+
+
+<div class="card">
+
+<h2>Keywords</h2>
+
+<p>
+
+Camunda • Zeebe • Kubernetes • HTTP503 • Readiness Probe • DAP • DOCS • API Services • Raft Partition • Broker Health
+
+</p>
+
+</div>
+
+
+
+<div class="footer">
+
+Generated Incident Knowledge Page<br>
+Tecnotree MSO Operations
+
+</div>
+
+</div>
+
+</body>
+</html>
